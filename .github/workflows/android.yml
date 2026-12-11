@@ -1,0 +1,70 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Compile and lint
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Moeda-Sabia-TESTE
+          path: app/build/outputs/apk/debug/app-debug.apk
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Check release tag
+        run: |
+          VERSION=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle)
+          test "$GITHUB_REF_NAME" = "v$VERSION"
+      - name: Build signed APK
+        env:
+          KEYSTORE_B64: ${{ secrets.MOEDA_KEYSTORE_B64 }}
+          MOEDA_STORE_PASSWORD: ${{ secrets.MOEDA_STORE_PASSWORD }}
+          MOEDA_KEY_ALIAS: ${{ secrets.MOEDA_KEY_ALIAS }}
+          MOEDA_KEY_PASSWORD: ${{ secrets.MOEDA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$MOEDA_STORE_PASSWORD" && test -n "$MOEDA_KEY_ALIAS" && test -n "$MOEDA_KEY_PASSWORD"
+          export MOEDA_KEYSTORE="$RUNNER_TEMP/moeda-release.jks"
+          trap 'rm -f "$MOEDA_KEYSTORE"' EXIT
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$MOEDA_KEYSTORE"
+          gradle --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Moeda-Sabia.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Moeda-Sabia.apk
+          sha256sum Moeda-Sabia.apk > Moeda-Sabia.apk.sha256
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Moeda-Sabia.apk Moeda-Sabia.apk.sha256 --verify-tag --title "Moeda Sábia $GITHUB_REF_NAME" --generate-notes

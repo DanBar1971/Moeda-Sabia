@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'pt.danbar.moedasabia'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'pt.danbar.moedasabia'
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('MOEDA_KEYSTORE')) {
+                storeFile file(System.getenv('MOEDA_KEYSTORE'))
+                storePassword System.getenv('MOEDA_STORE_PASSWORD')
+                keyAlias System.getenv('MOEDA_KEY_ALIAS')
+                keyPassword System.getenv('MOEDA_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildFeatures { buildConfig true }
+}
+dependencies { implementation 'androidx.core:core:1.15.0' }
