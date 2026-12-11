@@ -1,4 +1,4 @@
-# Moeda Sábia — Android 1.2.0
+# Moeda Sábia — Android 1.3.0
 
 Aplicação Android em português de Portugal, sem API OpenAI, conta adicional ou servidor. A análise é feita na aplicação oficial ChatGPT, usando a conta da pessoa que a utiliza. O único acesso direto à rede desta app é a consulta de versões e download do APK no GitHub público.
 
@@ -55,3 +55,6 @@ Importação da resposta copiada, ficha HTML local com fotografias, exportação
 
 ## Novidades 1.2.0 — Easy Return
 Manual integrado; instrução de cópia no final da avaliação; referência única associada à moeda consultada; deteção da resposta copiada ao regressar à app em primeiro plano, com confirmação e fotografia antes de guardar. Se a referência não for devolvida, a importação manual continua disponível. Não há acesso ao clipboard em segundo plano. Testar no Android real com o ChatGPT.
+
+## Novidades 1.3.0 — Simple Menu
+Menu principal com A minha coleção, Nova Moeda, Ajuda e Verificar Atualizações. Rodapé com versão e Daniel Barradas, com dedicatória à sogra. Captura em página separada; ficha com pré-visualização de impressão/guardar PDF, mais opções, apagar com confirmação e voltar à coleção. Rascunhos fotografados continuam na coleção. Mesma assinatura e armazenamento.
